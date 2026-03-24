@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Anirudh Singh — 3D Artist</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --orange: #FF4500;
+  --bg: #0a0a0a;
+  --surface: #131313;
+  --surface2: #1a1a1a;
+  --cream: #f0ebe0;
+  --muted: #555;
+  --text: #d8d3c8;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 4px; }
+
+/* CURSOR */
+#cursor {
+  position: fixed; width: 12px; height: 12px;
+  background: var(--orange); border-radius: 50%;
+  pointer-events: none; z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: width .2s, height .2s;
+}
+#cursor-ring {
+  position: fixed; width: 36px; height: 36px;
+  border: 1.5px solid var(--orange); border-radius: 50%;
+  pointer-events: none; z-index: 9998;
+  transform: translate(-50%,-50%);
+  opacity: .5; transition: width .2s, height .2s;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1.4rem 3rem;
+  background: rgba(10,10,10,.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255,69,0,.12);
+}
+.nav-logo { font-family:'Bebas Neue',sans-serif; font-size:1.5rem; color:var(--cream); letter-spacing:2px; }
+.nav-logo span { color:var(--orange); }
+.nav-links { display:flex; gap:2.5rem; list-style:none; }
+.nav-links a {
+  text-decoration:none; color:var(--muted);
+  font-size:.78rem; letter-spacing:2px; text-transform:uppercase; font-weight:500;
+  transition: color .2s;
+}
+.nav-links a:hover, .nav-links a.active { color:var(--orange); }
+
+/* SECTIONS */
+section { min-height:100vh; padding:6rem 0; position:relative; }
+.container { max-width:1200px; margin:0 auto; padding:0 3rem; }
+.section-label { font-family:'DM Mono',monospace; font-size:.7rem; color:var(--orange); letter-spacing:4px; text-transform:uppercase; margin-bottom:1rem; }
+.section-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(3rem,6vw,5.5rem); color:var(--cream); line-height:.95; margin-bottom:3rem; }
+.orange-divider { width:60px; height:3px; background:var(--orange); margin-bottom:2.5rem; border-radius:2px; }
+
+/* FADE ANIMATIONS */
+.fade-up { opacity:0; transform:translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+.fade-up.visible { opacity:1; transform:translateY(0); }
+
+/* ====== HERO ====== */
+#hero { display:flex; align-items:center; min-height:100vh; overflow:hidden; padding:0; }
+.grid-bg {
+  position:absolute; inset:0;
+  background-image:radial-gradient(circle,rgba(255,69,0,.1) 1px,transparent 1px);
+  background-size:40px 40px; opacity:.4; pointer-events:none;
+}
+.hero-inner {
+  display:grid; grid-template-columns:1fr 1fr; align-items:center;
+  gap:4rem; width:100%; max-width:1200px; margin:0 auto; padding:5rem 3rem 0;
+}
+.hero-tag {
+  display:inline-block; background:var(--orange); color:#000;
+  font-size:.65rem; font-weight:600; letter-spacing:3px; text-transform:uppercase;
+  padding:.35rem .9rem; margin-bottom:1.5rem; border-radius:2px;
+  animation: heroIn .6s ease .2s both;
+}
+.hero-name {
+  font-family:'Bebas Neue',sans-serif; font-size:clamp(4rem,9vw,8.5rem);
+  line-height:.9; color:var(--cream); letter-spacing:1px; margin-bottom:1rem;
+  animation: heroIn .7s ease .35s both;
+}
+.hero-name .accent { color:var(--orange); }
+.hero-subtitle {
+  font-family:'DM Mono',monospace; font-size:1rem; color:var(--muted);
+  margin-bottom:2rem; min-height:1.5rem;
+  animation: heroIn .6s ease .5s both;
+}
+.hero-subtitle .typed::after { content:'|'; animation:blink .8s step-end infinite; color:var(--orange); }
+@keyframes blink { 50% { opacity:0; } }
+.hero-desc {
+  color:#888; line-height:1.8; font-size:.95rem; max-width:480px; margin-bottom:2.5rem;
+  animation: heroIn .6s ease .65s both;
+}
+.hero-cta { display:flex; gap:1rem; flex-wrap:wrap; animation: heroIn .6s ease .8s both; }
+@keyframes heroIn { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+
+.btn {
+  display:inline-flex; align-items:center; gap:.5rem;
+  padding:.85rem 2rem; font-size:.78rem; letter-spacing:2px;
+  text-transform:uppercase; font-weight:500; text-decoration:none;
+  border-radius:3px; transition:all .25s; cursor:none;
+}
+.btn-primary { background:var(--orange); color:#000; }
+.btn-primary:hover { background:#fff; transform:translateY(-2px); }
+.btn-outline { border:1px solid #333; color:var(--muted); }
+.btn-outline:hover { border-color:var(--orange); color:var(--orange); transform:translateY(-2px); }
+
+/* 3D CUBE */
+.hero-visual {
+  display:flex; justify-content:center; align-items:center;
+  position:relative; height:500px;
+  animation: heroIn .8s ease .4s both;
+}
+.cube-scene { perspective:700px; position:relative; }
+.cube {
+  width:180px; height:180px; transform-style:preserve-3d;
+  animation:rotateCube 12s linear infinite; position:relative;
+}
+@keyframes rotateCube {
+  0% { transform:rotateX(15deg) rotateY(0deg); }
+  100% { transform:rotateX(15deg) rotateY(360deg); }
+}
+.cube-face {
+  position:absolute; width:180px; height:180px;
+  border:1.5px solid var(--orange); background:rgba(255,69,0,.03);
+}
+.cube-face::before { content:''; position:absolute; inset:20px; border:1px solid rgba(255,69,0,.2); }
+.face-front  { transform:translateZ(90px); }
+.face-back   { transform:rotateY(180deg) translateZ(90px); }
+.face-left   { transform:rotateY(-90deg) translateZ(90px); }
+.face-right  { transform:rotateY(90deg) translateZ(90px); }
+.face-top    { transform:rotateX(90deg) translateZ(90px); }
+.face-bottom { transform:rotateX(-90deg) translateZ(90px); }
+
+.mini-cube { position:absolute; border:1px solid rgba(255,69,0,.3); animation:floatMini 8s ease-in-out infinite; }
+.mini-cube:nth-child(1) { width:40px;height:40px;top:40px;left:20px;animation-delay:-2s;animation-duration:7s; }
+.mini-cube:nth-child(2) { width:25px;height:25px;bottom:60px;right:30px;animation-delay:-4s;animation-duration:9s; }
+.mini-cube:nth-child(3) { width:60px;height:60px;top:80px;right:40px;animation-delay:-1s;animation-duration:11s; }
+.mini-cube:nth-child(4) { width:20px;height:20px;bottom:100px;left:60px;animation-delay:-6s;animation-duration:6s; }
+@keyframes floatMini {
+  0%,100% { transform:translateY(0) rotate(0deg); opacity:.4; }
+  50% { transform:translateY(-20px) rotate(45deg); opacity:.8; }
+}
+
+.hero-stats {
+  position:absolute; bottom:2rem; left:3rem;
+  display:flex; gap:3rem;
+  animation: heroIn .6s ease 1s both;
+}
+.stat { display:flex; flex-direction:column; gap:.2rem; }
+.stat-num { font-family:'Bebas Neue',sans-serif; font-size:2rem; color:var(--orange); line-height:1; }
+.stat-label { font-size:.65rem; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+
+/* ====== ABOUT ====== */
+#about { background:var(--surface); }
+.about-grid { display:grid; grid-template-columns:1fr 1.2fr; gap:6rem; align-items:center; }
+.about-text p { color:#888; line-height:1.9; font-size:1rem; margin-bottom:1.2rem; }
+.about-text p strong { color:var(--cream); font-weight:500; }
+.about-tags { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:2rem; }
+.tag {
+  padding:.4rem 1rem; border:1px solid #2a2a2a; border-radius:100px;
+  font-size:.75rem; color:var(--muted); letter-spacing:1px; transition:all .2s;
+}
+.tag:hover { border-color:var(--orange); color:var(--orange); }
+.about-card {
+  background:var(--surface2); border:1px solid #222;
+  border-radius:16px; padding:2.5rem; position:relative; overflow:hidden;
+}
+.about-card::before { content:''; position:absolute; top:0;left:0;right:0;height:3px; background:linear-gradient(90deg,var(--orange),transparent); }
+.card-row { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:2rem; padding-bottom:2rem; border-bottom:1px solid #222; }
+.card-row:last-child { margin-bottom:0; padding-bottom:0; border-bottom:none; }
+.card-label { font-size:.65rem; letter-spacing:3px; color:var(--muted); text-transform:uppercase; margin-bottom:.4rem; }
+.card-value { font-size:.95rem; color:var(--cream); }
+.card-value.orange { color:var(--orange); }
+
+/* ====== SKILLS ====== */
+#skills { background:var(--bg); }
+.skills-layout { display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:start; }
+.skill-item { margin-bottom:2rem; }
+.skill-header { display:flex; justify-content:space-between; margin-bottom:.6rem; }
+.skill-name { font-size:.85rem; color:var(--cream); letter-spacing:1px; font-weight:500; }
+.skill-pct { font-family:'DM Mono',monospace; font-size:.75rem; color:var(--orange); }
+.skill-bar { height:3px; background:#1e1e1e; border-radius:10px; overflow:hidden; }
+.skill-fill { height:100%; background:linear-gradient(90deg,var(--orange),#ff8c00); border-radius:10px; width:0; transition:width 1.2s cubic-bezier(.4,0,.2,1); }
+.competency-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.comp-card {
+  background:var(--surface); border:1px solid #1e1e1e;
+  border-radius:12px; padding:1.5rem; transition:all .25s; cursor:default;
+}
+.comp-card:hover { border-color:var(--orange); transform:translateY(-3px); background:#161616; }
+.comp-icon { font-size:1.4rem; margin-bottom:.8rem; }
+.comp-title { font-size:.8rem; color:var(--cream); font-weight:500; margin-bottom:.3rem; }
+.comp-desc { font-size:.72rem; color:var(--muted); line-height:1.6; }
+
+/* ====== EXPERIENCE ====== */
+#experience { background:var(--surface); }
+.timeline { position:relative; padding-left:2rem; }
+.timeline::before { content:''; position:absolute; left:0;top:0;bottom:0; width:1px; background:linear-gradient(180deg,var(--orange),transparent); }
+.timeline-item { position:relative; margin-bottom:4rem; padding-left:3rem; opacity:0; transform:translateX(-20px); transition:all .6s ease; }
+.timeline-item.visible { opacity:1; transform:translateX(0); }
+.timeline-dot { position:absolute; left:-2.45rem; top:.3rem; width:12px; height:12px; border-radius:50%; background:var(--orange); box-shadow:0 0 0 4px rgba(255,69,0,.15); }
+.exp-period { font-family:'DM Mono',monospace; font-size:.7rem; color:var(--orange); letter-spacing:2px; margin-bottom:.5rem; }
+.exp-role { font-family:'Bebas Neue',sans-serif; font-size:1.8rem; color:var(--cream); letter-spacing:1px; margin-bottom:.2rem; line-height:1; }
+.exp-company { font-size:.8rem; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:1.2rem; }
+.exp-bullets { list-style:none; display:flex; flex-direction:column; gap:.6rem; }
+.exp-bullets li { font-size:.88rem; color:#888; line-height:1.7; padding-left:1.2rem; position:relative; }
+.exp-bullets li::before { content:'▸'; position:absolute; left:0; color:var(--orange); font-size:.7rem; top:.2rem; }
+.brand-chips { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem; }
+.chip { font-size:.65rem; letter-spacing:2px; color:var(--orange); border:1px solid rgba(255,69,0,.3); padding:.25rem .7rem; border-radius:3px; text-transform:uppercase; }
+
+/* ====== PROJECTS ====== */
+#projects { background:var(--bg); }
+.projects-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; }
+.project-card {
+  background:var(--surface); border:1px solid #1e1e1e;
+  border-radius:14px; overflow:hidden; transition:all .3s ease; cursor:none;
+  text-decoration:none; display:block;
+}
+.project-card:hover { transform:translateY(-6px); border-color:var(--orange); box-shadow:0 20px 60px rgba(0,0,0,.5); }
+.project-thumb {
+  height:180px; display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden;
+}
+.thumb-1 { background:linear-gradient(135deg,#1a0a00,#2d0f00); }
+.thumb-2 { background:linear-gradient(135deg,#0a0a1a,#0d0d2d); }
+.thumb-3 { background:linear-gradient(135deg,#1a1200,#2a1f00); }
+.thumb-4 { background:linear-gradient(135deg,#001a1a,#002d2d); }
+.thumb-5 { background:linear-gradient(135deg,#0f001a,#1a002d); }
+.thumb-label {
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family:'Bebas Neue',sans-serif; font-size:.9rem; letter-spacing:3px;
+  color:rgba(255,255,255,.07); padding:1rem; text-align:center;
+}
+.project-num { position:absolute; top:1rem; left:1rem; font-family:'DM Mono',monospace; font-size:.65rem; color:var(--orange); letter-spacing:2px; }
+.platform-logo {
+  width:42px; height:42px; opacity:.45; position:absolute; bottom:1rem; right:1rem;
+  transition:opacity .25s; filter:drop-shadow(0 0 6px rgba(255,255,255,.15));
+}
+.project-card:hover .platform-logo { opacity:1; }
+.project-body { padding:1.5rem; }
+.project-title { font-family:'Bebas Neue',sans-serif; font-size:1.3rem; color:var(--cream); letter-spacing:1px; margin-bottom:.4rem; line-height:1.1; }
+.project-type { font-size:.68rem; letter-spacing:2px; color:var(--orange); text-transform:uppercase; margin-bottom:.8rem; }
+.project-desc { font-size:.8rem; color:#666; line-height:1.7; }
+
+/* ====== CONTACT ====== */
+#contact { background:var(--surface); padding-bottom:4rem; }
+.contact-grid { display:grid; grid-template-columns:1.2fr 1fr; gap:6rem; align-items:start; }
+.contact-cta-text { font-family:'Bebas Neue',sans-serif; font-size:clamp(2.5rem,4vw,4rem); color:var(--cream); line-height:1; margin-bottom:1.5rem; }
+.contact-cta-text span { color:var(--orange); }
+.contact-sub { color:#666; font-size:.9rem; line-height:1.8; margin-bottom:2.5rem; max-width:400px; }
+.availability-badge { display:inline-flex; align-items:center; gap:.5rem; background:rgba(0,200,80,.08); border:1px solid rgba(0,200,80,.2); border-radius:100px; padding:.5rem 1.2rem; font-size:.72rem; color:#00c850; letter-spacing:2px; text-transform:uppercase; }
+.avail-dot { width:6px; height:6px; background:#00c850; border-radius:50%; animation:pulse 2s ease infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.4;transform:scale(.6);} }
+.contact-links { display:flex; flex-direction:column; gap:1.5rem; margin-top:2.5rem; }
+.contact-item { display:flex; align-items:center; gap:1.2rem; }
+.contact-icon { width:44px; height:44px; border:1px solid #2a2a2a; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; transition:all .2s; }
+.contact-item:hover .contact-icon { border-color:var(--orange); background:rgba(255,69,0,.08); }
+.contact-type { font-size:.65rem; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-bottom:.2rem; }
+.contact-val { font-size:.9rem; color:var(--cream); text-decoration:none; transition:color .2s; }
+.contact-val:hover { color:var(--orange); }
+.contact-side { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:2rem; height:100%; padding-top:2rem; }
+.email-vertical { font-family:'Bebas Neue',sans-serif; font-size:1.5rem; color:var(--cream); writing-mode:vertical-rl; letter-spacing:5px; border-right:2px solid var(--orange); padding-right:1.5rem; opacity:.5; }
+
+footer { background:var(--bg); border-top:1px solid #1a1a1a; padding:2rem 3rem; display:flex; justify-content:space-between; align-items:center; }
+.footer-logo { font-family:'Bebas Neue',sans-serif; font-size:1.1rem; color:#333; letter-spacing:2px; }
+.footer-copy { font-size:.7rem; color:#333; letter-spacing:1px; }
+
+/* SCANLINES */
+body::after { content:''; position:fixed; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.015) 3px,rgba(0,0,0,.015) 4px); pointer-events:none; z-index:9990; }
+
+@media (max-width:900px) {
+  .hero-inner { grid-template-columns:1fr; padding-top:8rem; }
+  .hero-visual { height:300px; }
+  .about-grid,.skills-layout,.contact-grid { grid-template-columns:1fr; gap:3rem; }
+  .projects-grid { grid-template-columns:1fr 1fr; }
+  nav { padding:1rem 1.5rem; }
+  .container { padding:0 1.5rem; }
+  .nav-links { gap:1.5rem; }
+}
+@media (max-width:600px) {
+  .projects-grid { grid-template-columns:1fr; }
+  .hero-stats { gap:2rem; }
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">A<span>.</span>SINGH</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="grid-bg"></div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-tag">3D Artist &amp; Event Designer</div>
+      <div class="hero-name">Anirudh<br><span class="accent">Singh</span></div>
+      <div class="hero-subtitle"><span class="typed" id="typed-text"></span></div>
+      <p class="hero-desc">3D artist with a sharp eye for detail and a passion for bringing spaces to life. Specialized in high-quality 3D assets, event visualization, and large-scale experiential design for premium brands.</p>
+      <div class="hero-cta">
+        <a href="#projects" class="btn btn-primary">View Projects</a>
+        <a href="https://anirudh_singh.artstation.com/" target="_blank" class="btn btn-outline">ArtStation ↗</a>
+        <a href="#contact" class="btn btn-outline">Hire Me</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="mini-cube"></div>
+      <div class="mini-cube"></div>
+      <div class="mini-cube"></div>
+      <div class="mini-cube"></div>
+      <div class="cube-scene">
+        <div class="cube">
+          <div class="cube-face face-front"></div>
+          <div class="cube-face face-back"></div>
+          <div class="cube-face face-left"></div>
+          <div class="cube-face face-right"></div>
+          <div class="cube-face face-top"></div>
+          <div class="cube-face face-bottom"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">3+</div><div class="stat-label">Years Exp</div></div>
+    <div class="stat"><div class="stat-num">10+</div><div class="stat-label">Projects</div></div>
+    <div class="stat"><div class="stat-num">6</div><div class="stat-label">Major Brands</div></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-text fade-up">
+        <div class="section-label">Who I Am</div>
+        <div class="section-title">The Artist<br>Behind It</div>
+        <div class="orange-divider"></div>
+        <p>I'm a <strong>3D Artist and Event Designer</strong> based in Delhi, India with a passion for creating immersive visual experiences. From photorealistic automotive renders to large-scale event installations — I make ideas tangible.</p>
+        <p>My work spans <strong>commercial product visualization</strong>, <strong>experiential event design</strong>, and <strong>game-ready 3D assets</strong>. I thrive on the intersection of creativity and technical precision.</p>
+        <p>I've had the privilege of working with world-class brands like <strong>BMW, Mercedes, Mini Cooper, TATA Steel, Uber, and Statiq</strong>, delivering everything from event stalls to full immersive brand environments.</p>
+        <div class="about-tags">
+          <span class="tag">Hard Surface Modeling</span>
+          <span class="tag">Event Visualization</span>
+          <span class="tag">Game Assets</span>
+          <span class="tag">3D Rendering</span>
+          <span class="tag">Lighting &amp; Mood</span>
+          <span class="tag">Brand Spaces</span>
+          <span class="tag">Creative Direction</span>
+        </div>
+      </div>
+      <div class="about-card fade-up">
+        <div class="card-row">
+          <div><div class="card-label">Status</div><div class="card-value orange">● Open to Opportunities</div></div>
+          <div style="text-align:right"><div class="card-label">Location</div><div class="card-value">Delhi, India</div></div>
+        </div>
+        <div class="card-row">
+          <div><div class="card-label">Current Focus</div><div class="card-value">3D Art · Event Design · Game Assets</div></div>
+        </div>
+        <div class="card-row">
+          <div>
+            <div class="card-label">Education</div>
+            <div class="card-value">BA — Delhi University</div>
+            <div class="card-value" style="font-size:.8rem;color:var(--muted);margin-top:.3rem;">Diploma VFX &amp; Film — Arena Animation</div>
+          </div>
+        </div>
+        <div class="card-row">
+          <div><div class="card-label">Interests</div><div class="card-value" style="font-size:.8rem;color:var(--muted);">Video Games · Conceptual Design · AI/ML · Sports · Music</div></div>
+        </div>
+        <div class="card-row">
+          <div><div class="card-label">ArtStation</div><div class="card-value"><a href="https://anirudh_singh.artstation.com/" target="_blank" style="color:var(--orange);text-decoration:none;">anirudh_singh.artstation.com ↗</a></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <div class="section-label">What I Use</div>
+    <div class="section-title">Tools &amp;<br>Capabilities</div>
+    <div class="skills-layout">
+      <div>
+        <div style="font-size:.75rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:2rem;">Software Proficiency</div>
+        <div class="skill-item fade-up"><div class="skill-header"><span class="skill-name">3ds Max</span><span class="skill-pct">95%</span></div><div class="skill-bar"><div class="skill-fill" data-width="95"></div></div></div>
+        <div class="skill-item fade-up"><div class="skill-header"><span class="skill-name">D5 Renderer</span><span class="skill-pct">92%</span></div><div class="skill-bar"><div class="skill-fill" data-width="92"></div></div></div>
+        <div class="skill-item fade-up"><div class="skill-header"><span class="skill-name">ZBrush</span><span class="skill-pct">85%</span></div><div class="skill-bar"><div class="skill-fill" data-width="85"></div></div></div>
+        <div class="skill-item fade-up"><div class="skill-header"><span class="skill-name">Vray / Corona</span><span class="skill-pct">88%</span></div><div class="skill-bar"><div class="skill-fill" data-width="88"></div></div></div>
+        <div class="skill-item fade-up"><div class="skill-header"><span class="skill-name">Photoshop</span><span class="skill-pct">80%</span></div><div class="skill-bar"><div class="skill-fill" data-width="80"></div></div></div>
+        <div class="skill-item fade-up"><div class="skill-header"><span class="skill-name">Blender</span><span class="skill-pct">75%</span></div><div class="skill-bar"><div class="skill-fill" data-width="75"></div></div></div>
+        <div class="skill-item fade-up"><div class="skill-header"><span class="skill-name">Maya</span><span class="skill-pct">70%</span></div><div class="skill-bar"><div class="skill-fill" data-width="70"></div></div></div>
+      </div>
+      <div>
+        <div style="font-size:.75rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:2rem;">Core Competencies</div>
+        <div class="competency-grid">
+          <div class="comp-card fade-up"><div class="comp-icon">🎯</div><div class="comp-title">Visual Design</div><div class="comp-desc">Translating concepts into compelling 3D visuals that communicate clearly.</div></div>
+          <div class="comp-card fade-up"><div class="comp-icon">💡</div><div class="comp-title">Creative Problem Solving</div><div class="comp-desc">Finding creative solutions within brand guidelines and tight deadlines.</div></div>
+          <div class="comp-card fade-up"><div class="comp-icon">🏗️</div><div class="comp-title">Event Design</div><div class="comp-desc">Full pipeline from concept to execution for large-scale brand experiences.</div></div>
+          <div class="comp-card fade-up"><div class="comp-icon">🤝</div><div class="comp-title">Team Collaboration</div><div class="comp-desc">Cross-functional work with clients, directors, and production teams.</div></div>
+          <div class="comp-card fade-up"><div class="comp-icon">🎮</div><div class="comp-title">Game Asset Creation</div><div class="comp-desc">Hard surface modeling and prop creation for real-time game environments.</div></div>
+          <div class="comp-card fade-up"><div class="comp-icon">📐</div><div class="comp-title">Lighting &amp; Rendering</div><div class="comp-desc">Photorealistic lighting setups for product and architectural visualization.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <div class="section-label">Where I've Been</div>
+    <div class="section-title">Experience</div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="exp-period">Mar 2024 — Oct 2025</div>
+        <div class="exp-role">3D Artist &amp; Event Designer</div>
+        <div class="exp-company">WYSIWYG Events Pvt. Ltd.</div>
+        <ul class="exp-bullets">
+          <li>Executed large-scale 3D visualization projects for premium automotive brands including BMW, Mercedes, and Mini Cooper.</li>
+          <li>Designed comprehensive event setups from initial concept to final execution — stalls, car displays, and interactive installations.</li>
+          <li>Led design for high-profile events: BMW Drift Academy Mumbai, Statiq EV Chargers Exhibition, Uber Comedy Show, and BMW Sufi Night in Lucknow.</li>
+          <li>Collaborated with cross-functional teams across TATA Steel, Uber, and Statiq to deliver cohesive branded environments.</li>
+        </ul>
+        <div class="brand-chips">
+          <span class="chip">BMW</span><span class="chip">Mercedes</span><span class="chip">Mini Cooper</span><span class="chip">TATA Steel</span><span class="chip">Uber</span><span class="chip">Statiq</span>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="exp-period">2022 — 2023</div>
+        <div class="exp-role">Freelance 3D Artist</div>
+        <div class="exp-company">Creativemud Business Services Pvt. Ltd.</div>
+        <ul class="exp-bullets">
+          <li>Independently produced a complete shoe commercial for SG Shoes from concept to final render.</li>
+          <li>Executed the full production pipeline: 3D modeling, packshot animation, texturing, lighting, and rendering.</li>
+          <li>Worked closely under senior supervision to ensure quality standards and client satisfaction.</li>
+        </ul>
+        <div class="brand-chips">
+          <span class="chip">SG Shoes</span><span class="chip">Packshot Animation</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <div class="section-label">What I've Made</div>
+    <div class="section-title">Featured<br>Projects</div>
+    <div class="projects-grid">
+
+      <!-- 01 BMW Drift Academy -->
+      <a href="https://www.instagram.com/reel/DI_UMHEhf_w/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA%3D%3D" target="_blank" class="project-card fade-up">
+        <div class="project-thumb thumb-1">
+          <span class="thumb-label">BMW DRIFT ACADEMY MUMBAI</span>
+          <span class="project-num">01</span>
+          <svg class="platform-logo" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" fill="white"/></svg>
+        </div>
+        <div class="project-body">
+          <div class="project-type">Event Design · BMW</div>
+          <div class="project-title">BMW Drift Academy Mumbai</div>
+          <p class="project-desc">Large-scale motorsport event design including track layout planning, stage construction, stall setups, and immersive brand environments. From aerial floor plan to final 3D render.</p>
+        </div>
+      </a>
+
+      <!-- 02 BMW iX1 Taj -->
+      <a href="https://www.instagram.com/reel/DGYkRQgyYj_/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA%3D%3D" target="_blank" class="project-card fade-up">
+        <div class="project-thumb thumb-2">
+          <span class="thumb-label">BMW iX1 TAJ HOTEL DELHI</span>
+          <span class="project-num">02</span>
+          <svg class="platform-logo" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" fill="white"/></svg>
+        </div>
+        <div class="project-body">
+          <div class="project-type">Automotive Display · BMW</div>
+          <div class="project-title">BMW iX1 Taj Hotel Delhi</div>
+          <p class="project-desc">Luxury automotive display design for the Taj Hotel Delhi. Created a premium visual environment to showcase the BMW iX1, following strict brand aesthetics and mood guidelines.</p>
+        </div>
+      </a>
+
+      <!-- 03 BMW MTown -->
+      <a href="https://www.instagram.com/stories/highlights/18322180909082847/" target="_blank" class="project-card fade-up">
+        <div class="project-thumb thumb-3">
+          <span class="thumb-label">BMW MTOWN EVENT 2024</span>
+          <span class="project-num">03</span>
+          <svg class="platform-logo" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" fill="white"/></svg>
+        </div>
+        <div class="project-body">
+          <div class="project-type">Brand Experience · BMW M</div>
+          <div class="project-title">BMW MTown Event 2024</div>
+          <p class="project-desc">Designed multiple immersive spaces — registration tables, lifestyle walls, car parts display, M5 corridor, and promotional zones for BMW's flagship MTown brand event.</p>
+        </div>
+      </a>
+
+      <!-- 04 Uber Seat Up -->
+      <a href="https://www.instagram.com/reel/DBd_OVjv4a-/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA%3D%3D" target="_blank" class="project-card fade-up">
+        <div class="project-thumb thumb-4">
+          <span class="thumb-label">UBER SEAT UP SHOW GURUGRAM</span>
+          <span class="project-num">04</span>
+          <svg class="platform-logo" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" fill="white"/></svg>
+        </div>
+        <div class="project-body">
+          <div class="project-type">Installation Design · Uber</div>
+          <div class="project-title">Uber Seat Up Show</div>
+          <p class="project-desc">Designed a public-facing experiential installation for Uber Shuttle in Gurugram. Built a full-scale 3D visualization of an immersive shuttle interior for the outdoor installation.</p>
+        </div>
+      </a>
+
+      <!-- 05 SG Shoes -->
+      <a href="https://youtu.be/X3DtoV9R8To?si=sOiYK5FCHGUr2y-G" target="_blank" class="project-card fade-up">
+        <div class="project-thumb thumb-5">
+          <span class="thumb-label">SG SHOES 3D COMMERCIAL</span>
+          <span class="project-num">05</span>
+          <svg class="platform-logo" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.495 6.205a3.007 3.007 0 00-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 00.527 6.205a31.247 31.247 0 00-.522 5.805 31.247 31.247 0 00.522 5.783 3.007 3.007 0 002.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 002.088-2.088 31.247 31.247 0 00.5-5.783 31.247 31.247 0 00-.5-5.805zM9.609 15.601V8.408l6.264 3.602z" fill="white"/></svg>
+        </div>
+        <div class="project-body">
+          <div class="project-type">Product Commercial · SG Shoes</div>
+          <div class="project-title">SG Shoes 3D Commercial</div>
+          <p class="project-desc">Solo production of a full 3D shoe commercial — concept, modeling, texturing, packshot animation, lighting, and final rendering. Completed independently under senior creative direction.</p>
+        </div>
+      </a>
+
+      <!-- More on ArtStation -->
+      <div class="project-card fade-up" style="display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:300px;border-style:dashed;text-align:center;padding:2rem;">
+        <div style="font-size:2rem;margin-bottom:1rem;opacity:.3">+</div>
+        <div style="font-size:.75rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);">More on ArtStation</div>
+        <a href="https://anirudh_singh.artstation.com/" target="_blank" class="btn btn-outline" style="margin-top:1.5rem;font-size:.7rem;">Visit Portfolio ↗</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="section-label">Get In Touch</div>
+    <div class="contact-grid">
+      <div>
+        <div class="contact-cta-text">Let's Build<br>Something <span>Real.</span></div>
+        <p class="contact-sub">Looking for a 3D artist who brings both technical skill and creative vision to every project? I'm currently open to full-time roles, freelance projects, and creative collaborations.</p>
+        <div class="availability-badge"><div class="avail-dot"></div>Available for Work</div>
+        <div class="contact-links">
+          <div class="contact-item">
+            <div class="contact-icon">✉</div>
+            <div><div class="contact-type">Email</div><a href="mailto:dragger.anirudh28@gmail.com" class="contact-val">dragger.anirudh28@gmail.com</a></div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">📞</div>
+            <div><div class="contact-type">Phone</div><a href="tel:+918368896469" class="contact-val">+91 83688 96469</a></div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">📍</div>
+            <div><div class="contact-type">Location</div><span class="contact-val">Geeta Colony, Delhi — 110031</span></div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">🎨</div>
+            <div><div class="contact-type">Portfolio</div><a href="https://anirudh_singh.artstation.com/" target="_blank" class="contact-val">ArtStation ↗</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="contact-side fade-up">
+        <div class="email-vertical">ANIRUDH SINGH — 3D ARTIST</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">ANIRUDH SINGH</div>
+  <div class="footer-copy">© 2025 · 3D Artist &amp; Event Designer · Delhi, India</div>
+</footer>
+
+<script>
+// CUSTOM CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+(function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+})();
+document.querySelectorAll('a, button, .project-card, .comp-card, .tag').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.width='20px'; cursor.style.height='20px'; ring.style.width='56px'; ring.style.height='56px'; });
+  el.addEventListener('mouseleave', () => { cursor.style.width='12px'; cursor.style.height='12px'; ring.style.width='36px'; ring.style.height='36px'; });
+});
+
+// TYPEWRITER
+const phrases = ['3D Modeling & Visualization','Event & Space Design','Hard Surface Artist','Lighting & Rendering'];
+let pi=0, ci=0, del=false;
+const typed = document.getElementById('typed-text');
+function typeEffect() {
+  const phrase = phrases[pi];
+  if (!del) {
+    typed.textContent = phrase.slice(0, ++ci);
+    if (ci === phrase.length) { del=true; setTimeout(typeEffect,1800); return; }
+  } else {
+    typed.textContent = phrase.slice(0, --ci);
+    if (ci === 0) { del=false; pi=(pi+1)%phrases.length; }
+  }
+  setTimeout(typeEffect, del ? 40 : 80);
+}
+setTimeout(typeEffect, 1200);
+
+// INTERSECTION OBSERVER
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('visible');
+    const fill = e.target.querySelector('.skill-fill');
+    if (fill) fill.style.width = fill.dataset.width + '%';
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-up, .timeline-item, .skill-item').forEach(el => obs.observe(el));
+
+// NAV ACTIVE HIGHLIGHT
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 200) current = s.id; });
+  navLinks.forEach(a => { a.classList.toggle('active', a.getAttribute('href') === '#' + current); });
+});
+
+// PARALLAX CUBE
+document.addEventListener('mousemove', e => {
+  const x = (e.clientX / window.innerWidth - 0.5) * 15;
+  const y = (e.clientY / window.innerHeight - 0.5) * 15;
+  const scene = document.querySelector('.cube-scene');
+  if (scene) scene.style.transform = `translate(${x}px,${y}px)`;
+});
+</script>
+</body>
+</html>
